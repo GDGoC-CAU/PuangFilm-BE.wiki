@@ -16,8 +16,7 @@
         
     4. 동의 화면 출력
         
-        ![Untitled](https://prod-files-secure.s3.us-west-2.amazonaws.com/49ba077a-3014-4937-86bf-2727eb46199d/e1b01b3a-78f5-4564-a99c-0f14dd5b35dd/e47b53e6-71a4-4098-a24a-57ec9bda9724.png)
-        
+        <img src="https://developers.kakao.com/docs/latest/ko/assets/style/images/kakaologin/consent_screen.png" width="50%"/>
     5. 동의하고 계속하기
         
         
