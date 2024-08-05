@@ -4,7 +4,9 @@
 1. 카카오 인가 코드 받기
     1. **PuangFilm Client** → **Kakao Server** 요청
         
-        ```GET https://kauth.kakao.com/oauth/authorize?client_id=${REST_API_KEY}&redirect_uri=${REDIRECT_URI}&response_type=code&scope=openid```
+        ```
+        GET https://kauth.kakao.com/oauth/authorize?client_id=${REST_API_KEY}&redirect_uri=${REDIRECT_URI}&response_type=code&scope=openid
+        ```
         
         ** 이때 Redirect URI는 PuangFilm Server 주소로 설정 (Client를 거치지 않고 Server로 바로 인가 코드를 전달하기 위함)
         
@@ -33,7 +35,9 @@
 1. 사용자 로그인 처리
     1. **PuangFilm Client** → **PuangFilm Server** 요청
         
-        ```GET https://${PUANG_FILM_SERVER_URI}/auth/login/oauth/kakao?code=${KAKAO_AUTHORIZE_CODE}```
+        ```
+        GET https://${PUANG_FILM_SERVER_URI}/auth/login/oauth/kakao?code=${KAKAO_AUTHORIZE_CODE}
+        ```
         
         관련 코드) AuthController와 AuthService의 loginWithKakao()
         
@@ -157,3 +161,130 @@
             "access_token": "${ACCESS_TOKEN}"
         }
         ```
+
+
+# JWT
+
+## 사용 방식
+
+- **로그인**
+
+    자세한 내용은 위 '카카오 로그인/회원가입 플로우' 참고
+    - access_token(30분), refresh_token(1일) 발급
+    - DB에 refresh_token 저장 (Token 테이블)
+    - **PuangFilm Client**에 access_token 전달
+    
+- **로그인된 사용자의 요청 - 토큰이 유효한 경우**
+    1. **PuangFilm Client** → **PuangFilm Server** **요청**   
+        헤더
+        ```
+        Authorization: Bearer <access_token>
+        ```
+        
+    2. access_token 검증 - 유효
+        
+        관련 코드) JwtProvider의 validateToken()
+        
+    3. 페이로드의 `sub`(kakaoId)을 통해 사용자 정보 취득 후, Argument Resolver 활용하여 User 객체를 만들어 바인딩 (이 부분은 Argument Resolver 구현 후 보완 예정)
+
+- **로그인된 사용자의 요청 - 토큰이 만료된 경우**
+    1. **PuangFilm Client** → **PuangFilm Server** **요청**   
+        
+        헤더
+        ```
+        Authorization: Bearer <access_token>
+        ```
+        
+    2. access_token 검증 - 만료
+        
+        관련 코드) JwtProvider의 validateToken()
+        
+    3. **PuangFilm Server** → **PuangFilm Client 응답**
+        
+        ```
+        401 Unauthorized
+        ```        
+
+        
+    4. **PuangFilm Client** → **PuangFilm Server** **요청**
+        
+        ```
+        GET https://${PUANG_FILM_SERVER_URI}/auth/reissue
+        Authorization: Bearer <access_token>
+        ```
+        
+    5. access_token의 페이로드에 있는 refreshId를 이용하여 refresh_token 얻음
+        
+        관련 코드) JwtProvider의 getRefreshIdFromExpiredToken()
+        
+    6. refresh_token 검증
+        
+        관련 코드) JwtProvider의 validateToken()
+        
+    7. reissue 처리
+        1. refresh_token이 유효한 경우
+            
+            access_token, refresh_token 재발급 후 DB Token 테이블 업데이트
+            
+        2. refresh_token이 만료된 경우
+            
+            DB Token 테이블에서 해당 refresh_token 삭제
+            
+    8. **PuangFilm Server** → **PuangFilm Client 응답**
+        1. refresh_token이 유효한 경우
+            
+             ```
+             200 OK
+             {
+                 "access_token": "${ACCESS_TOKEN}"
+             }
+             ```
+            
+        2. refresh_token이 만료된 경우
+            
+             ```
+             401 Unauthorized
+             ```    
+            
+
+    ** wiki 작성 중 7번 과정이 미완성이었다는 점을 발견하여 이번주 내로 보완 예정
+
+- **로그아웃**
+    - 별도 구현 없이 토큰이 만료되면 자동으로 로그아웃되는 방식.
+    - 로그아웃이 따로 없어 만료된 refresh_token이 DB에 쌓일 수 있음
+        - 매일 새벽 5시에 DB 조회해서 만료된 refresh_token 삭제 (구현 예정)
+
+## 구조
+
+### Access Token Payload
+
+- Issuer
+    - http://www.puangfilm.com/
+        - 푸앙이사진관 도메인 주소
+- Subject
+    - KakaoId값
+        - 카카오에서 제공하는 회원번호 (식별자 역할)
+- IssueAt
+    - 토큰 발급 시각
+- Expiration
+    - 토큰 만료 시각
+- RefreshId
+    - refresh_token의 ID (DB Token 테이블의 id)
+    - reissue에 필요
+
+### Refresh Token Payload
+
+- Issuer
+- Subject
+- IssueAt
+- Expiration
+- UserName
+    - 사용자 닉네임
+
+## <Refresh Token DB>
+
+- refresh_token_id
+    - access_token 페이로드에 포함된 RefreshId가 이 값을 사용
+- refresh_token
+- kakao_id
+- expiresAt
