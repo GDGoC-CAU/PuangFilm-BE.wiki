@@ -281,7 +281,7 @@
 - UserName
     - 사용자 닉네임
 
-## <Refresh Token DB>
+## Refresh Token DB
 
 - refresh_token_id
     - access_token 페이로드에 포함된 RefreshId가 이 값을 사용
