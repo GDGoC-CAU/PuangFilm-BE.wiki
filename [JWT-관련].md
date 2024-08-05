@@ -101,12 +101,10 @@
             
             관련 코드) OIDCProvider의 verifySignature()
             
-            - 카카오 인증 서버로부터 받은 공개키 목록에서 ID 토큰의 헤더의 `kid`에 해당하는 공개키 찾기
-            관련 코드) OIDCProvider의 getOIDCPublicKey()
-            ** `kid`는 카카오 인증 서버가 ID 토큰 서명 시 사용한 공개키 ID
-                
-                ** 이때 공개키 목록은 매일 새벽 5시에 조회하여 캐싱하며, `kid`에 해당하는 공개키가 없을 시 카카오 인증 서버로 공개키 목록을 다시 조회하여 캐싱 업데이트.
-                
+            - 카카오 인증 서버로부터 받은 공개키 목록에서 ID 토큰의 헤더의 `kid`에 해당하는 공개키 찾기   
+            관련 코드) OIDCProvider의 getOIDCPublicKey()   
+            ** `kid`는 카카오 인증 서버가 ID 토큰 서명 시 사용한 공개키 ID   
+            ** 이때 공개키 목록은 매일 새벽 5시에 조회하여 캐싱하며, `kid`에 해당하는 공개키가 없을 시 카카오 인증 서버로 공개키 목록을 다시 조회하여 캐싱 업데이트.      
                 관련 코드) KakaoProvier의 getOIDCPublicKeyList()
                 
             - 위에서 얻은 공개키는 JWK 형식. JWK 공개키의 n, e값으로 RSA 공개키 생성
