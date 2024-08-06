@@ -185,7 +185,7 @@
         
         관련 코드) JwtProvider의 validateToken()
         
-    3. 페이로드의 `sub`(kakaoId)을 통해 사용자 정보 취득 후, Argument Resolver 활용하여 User 객체를 만들어 바인딩 (이 부분은 Argument Resolver 구현 후 보완 예정)
+    3. 페이로드의 `sub`(kakaoId)을 통해 사용자 정보 취득 후, Argument Resolver 활용하여 User 객체를 만들어 바인딩 (이 부분에 관한 설명은 Argument Resolver 구현 후 보완 예정)
 
 - **로그인된 사용자의 요청 - 토큰이 만료된 경우**
     1. **PuangFilm Client** → **PuangFilm Server** **요청**   
@@ -217,9 +217,7 @@
         
         관련 코드) JwtProvider의 getRefreshIdFromExpiredToken()
         
-    6. refresh_token 검증
-        
-        관련 코드) JwtProvider의 validateToken()
+    6. refresh_token 유효기간 검증
         
     7. reissue 처리
         1. refresh_token이 유효한 경우
@@ -246,9 +244,6 @@
              401 Unauthorized
              ```    
             
-
-    ** wiki 작성 중 7번 과정이 미완성이었다는 점을 발견하여 이번주 내로 보완 예정
-
 - **로그아웃**
     - 별도 구현 없이 토큰이 만료되면 자동으로 로그아웃되는 방식.
     - 로그아웃이 따로 없어 만료된 refresh_token이 DB에 쌓일 수 있음
