@@ -40,6 +40,7 @@
         ```
         
         관련 코드) AuthController와 AuthService의 loginWithKakao()
+        ** 실제로는 Redirect에 의해 자동으로 이루어지므로 별도 요청 필요 없음
         
     2. **PuangFilm Server** → **Kakao Server** 요청
         
